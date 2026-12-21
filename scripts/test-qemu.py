@@ -155,7 +155,8 @@ def main() -> None:
     )
     must_contain("lenovo-fwcfg:ver", section(out2, "=== VER ===", "=== WSMT ==="), ["UEFI v2.70 (LENOVO, 0x0001003D)"], full_out=out2)
     must_contain("lenovo-fwcfg:WSMT", section(out2, "=== WSMT ===", "=== BGRT ==="), ["LENOVO", "LPCN61WW", "LPCN"], ["INTEL", "EDK2"], full_out=out2)
-    must_contain("lenovo-fwcfg:BGRT", section(out2, "=== BGRT ===", "=== DONE ==="), ["LENOVO", "LPCN61WW", "LPCN"], ["INTEL", "EDK2"], full_out=out2)
+    # 240x64 custom logo centers at X=(1280-240)/2=520 (stock TianoCore 193x58 was X=543)
+    must_contain("lenovo-fwcfg:BGRT", section(out2, "=== BGRT ===", "=== DONE ==="), ["LENOVO", "LPCN61WW", "LPCN", "520"], ["INTEL", "EDK2", "543"], full_out=out2)
 
     # 3. ASUS ROG via opt/org.kiln/* fw_cfg (with comma in vendor!)
     out3 = run_case(

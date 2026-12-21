@@ -10,6 +10,7 @@ EDK2_TAG="${EDK2_TAG:-edk2-stable202611}"
 EDK2_REPO="${EDK2_REPO:-https://github.com/tianocore/edk2.git}"
 EDK2_DIR="${EDK2_DIR:-$REPO_DIR/.cache/edk2}"
 OUT_DIR="${OUT_DIR:-$REPO_DIR/dist}"
+LOGO_BMP="${LOGO_BMP:-$REPO_DIR/assets/logo.bmp}"
 ENROLL_KEYS="${ENROLL_KEYS:-1}"
 JOBS="${JOBS:-$(nproc)}"
 
@@ -52,6 +53,20 @@ for p in "$REPO_DIR"/patches/*.patch; do
   echo "    applying $(basename "$p")"
   git apply --whitespace=nowarn "$p"
 done
+
+if [ "$LOGO_BMP" != "none" ]; then
+  if [ ! -f "$LOGO_BMP" ]; then
+    echo "ERROR: custom LOGO_BMP not found: $LOGO_BMP" >&2
+    exit 1
+  fi
+  if [ "$(head -c 2 "$LOGO_BMP")" != "BM" ]; then
+    echo "ERROR: LOGO_BMP must be an uncompressed Windows BMP file: $LOGO_BMP" >&2
+    exit 1
+  fi
+  echo "==> Installing custom boot logo: $LOGO_BMP"
+  cp -f "$LOGO_BMP" "$EDK2_DIR/MdeModulePkg/Logo/Logo.bmp"
+  rm -rf "$EDK2_DIR/Build/OvmfX64/RELEASE_GCC/X64/MdeModulePkg/Logo"
+fi
 
 export WORKSPACE="$EDK2_DIR"
 export EDK_TOOLS_PATH="$EDK2_DIR/BaseTools"
