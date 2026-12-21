@@ -1,0 +1,6 @@
+.cache/
+dist/
+*.fd
+*.tar.gz
+__pycache__/
+*.pyc

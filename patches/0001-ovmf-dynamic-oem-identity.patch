@@ -1,0 +1,628 @@
+diff --git a/OvmfPkg/OvmfPkgIa32X64.dsc b/OvmfPkg/OvmfPkgIa32X64.dsc
+index d46d905..be16a58 100644
+--- a/OvmfPkg/OvmfPkgIa32X64.dsc
++++ b/OvmfPkg/OvmfPkgIa32X64.dsc
+@@ -685,6 +685,14 @@
+   # Set ConfidentialComputing defaults
+   gEfiMdePkgTokenSpaceGuid.PcdConfidentialComputingGuestAttr|0
+ 
++  # Dynamic OEM firmware & ACPI identity defaults (overridden at boot in PlatformPei)
++  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor|L"EDK II"|VOID*|128
++  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareRevision|0x00010000
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemId|"INTEL "|VOID*|7
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemTableId|0x20202020324B4445
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultCreatorId|0x20202020
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemRevision|0x00000002
++
+ [PcdsDynamicDefault.X64]
+ !include NetworkPkg/NetworkDynamicPcds.dsc.inc
+ 
+diff --git a/OvmfPkg/OvmfPkgX64.dsc b/OvmfPkg/OvmfPkgX64.dsc
+index 9b865a5..612c4f3 100644
+--- a/OvmfPkg/OvmfPkgX64.dsc
++++ b/OvmfPkg/OvmfPkgX64.dsc
+@@ -770,6 +770,14 @@
+   # Set ConfidentialComputing defaults
+   gEfiMdePkgTokenSpaceGuid.PcdConfidentialComputingGuestAttr|0
+ 
++  # Dynamic OEM firmware & ACPI identity defaults (overridden at boot in PlatformPei)
++  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor|L"EDK II"|VOID*|128
++  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareRevision|0x00010000
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemId|"INTEL "|VOID*|7
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemTableId|0x20202020324B4445
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultCreatorId|0x20202020
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemRevision|0x00000002
++
+ [PcdsDynamicHii]
+ !include OvmfPkg/Include/Dsc/OvmfTpmPcdsHii.dsc.inc
+ 
+diff --git a/OvmfPkg/PlatformPei/OemIdentity.c b/OvmfPkg/PlatformPei/OemIdentity.c
+new file mode 100644
+index 0000000..8644885
+--- /dev/null
++++ b/OvmfPkg/PlatformPei/OemIdentity.c
+@@ -0,0 +1,517 @@
++/** @file
++  Dynamic OEM firmware & ACPI identity initialization for OVMF.
++
++  Reads optional QEMU fw_cfg keys under opt/org.kiln/ (or falls back to
++  non-generic SMBIOS Type 0 strings in etc/smbios/smbios-tables) during PEI
++  and updates the standard EDK II dynamic PCDs consumed by BdsDxe,
++  AcpiTableDxe, BootGraphicsResourceTableDxe, WsmtDxe, and Tcg2Acpi.
++
++  SPDX-License-Identifier: BSD-2-Clause-Patent
++**/
++
++#include <PiPei.h>
++#include <Library/BaseLib.h>
++#include <Library/BaseMemoryLib.h>
++#include <Library/DebugLib.h>
++#include <Library/PcdLib.h>
++#include <Library/QemuFwCfgLib.h>
++#include <Library/QemuFwCfgSimpleParserLib.h>
++#include "Platform.h"
++
++#define KILN_FWCFG_FIRMWARE_VENDOR    "opt/org.kiln/firmware-vendor"
++#define KILN_FWCFG_FIRMWARE_REVISION  "opt/org.kiln/firmware-revision"
++#define KILN_FWCFG_ACPI_OEM_ID        "opt/org.kiln/acpi-oem-id"
++#define KILN_FWCFG_ACPI_OEM_TABLE_ID  "opt/org.kiln/acpi-oem-table-id"
++#define KILN_FWCFG_ACPI_CREATOR_ID    "opt/org.kiln/acpi-creator-id"
++#define KILN_FWCFG_ACPI_OEM_REVISION  "opt/org.kiln/acpi-oem-revision"
++
++#define KILN_MAX_VENDOR_CHARS  63
++#define KILN_SMBIOS_SCAN_MAX   1024
++
++STATIC
++BOOLEAN
++ReadFwCfgLine (
++  IN  CONST CHAR8  *FileName,
++  OUT CHAR8        *Buffer,
++  IN  UINTN        BufferSize
++  )
++{
++  RETURN_STATUS  Status;
++  UINTN          Size;
++  UINTN          Len;
++
++  if ((Buffer == NULL) || (BufferSize < 2)) {
++    return FALSE;
++  }
++
++  Size   = BufferSize;
++  Status = QemuFwCfgGetAsString (FileName, &Size, Buffer);
++  if (RETURN_ERROR (Status)) {
++    return FALSE;
++  }
++
++  Buffer[BufferSize - 1] = '\0';
++  Len                    = AsciiStrLen (Buffer);
++  while ((Len > 0) && ((Buffer[Len - 1] == '\r') || (Buffer[Len - 1] == '\n'))) {
++    Buffer[--Len] = '\0';
++  }
++
++  return (BOOLEAN)(Len > 0);
++}
++
++STATIC
++BOOLEAN
++ParseUint32Flexible (
++  IN  CONST CHAR8  *Str,
++  OUT UINT32       *Value
++  )
++{
++  CONST CHAR8    *Ptr;
++  UINT64         Parsed;
++  RETURN_STATUS  Status;
++
++  if ((Str == NULL) || (Value == NULL)) {
++    return FALSE;
++  }
++
++  Ptr = Str;
++  while ((*Ptr == ' ') || (*Ptr == '\t')) {
++    Ptr++;
++  }
++
++  if (*Ptr == '\0') {
++    return FALSE;
++  }
++
++  if ((Ptr[0] == '0') && ((Ptr[1] == 'x') || (Ptr[1] == 'X'))) {
++    Status = AsciiStrHexToUint64S (Ptr, NULL, &Parsed);
++  } else {
++    Status = AsciiStrDecimalToUint64S (Ptr, NULL, &Parsed);
++  }
++
++  if (RETURN_ERROR (Status) || (Parsed > MAX_UINT32)) {
++    return FALSE;
++  }
++
++  *Value = (UINT32)Parsed;
++  return TRUE;
++}
++
++STATIC
++CHAR8
++AsciiToUpperChar (
++  IN CHAR8  Ch
++  )
++{
++  if ((Ch >= 'a') && (Ch <= 'z')) {
++    return (CHAR8)(Ch - 'a' + 'A');
++  }
++
++  return Ch;
++}
++
++STATIC
++BOOLEAN
++IsAsciiAlphaNum (
++  IN CHAR8  Ch
++  )
++{
++  return (BOOLEAN)(((Ch >= 'A') && (Ch <= 'Z')) ||
++                   ((Ch >= 'a') && (Ch <= 'z')) ||
++                   ((Ch >= '0') && (Ch <= '9')));
++}
++
++STATIC
++BOOLEAN
++HasPrefixCaseInsensitive (
++  IN CONST CHAR8  *Str,
++  IN CONST CHAR8  *Prefix
++  )
++{
++  while (*Prefix != '\0') {
++    if (*Str == '\0') {
++      return FALSE;
++    }
++
++    if (AsciiToUpperChar (*Str) != AsciiToUpperChar (*Prefix)) {
++      return FALSE;
++    }
++
++    Str++;
++    Prefix++;
++  }
++
++  return TRUE;
++}
++
++STATIC
++BOOLEAN
++IsGenericVirtVendor (
++  IN CONST CHAR8  *Vendor
++  )
++{
++  if ((Vendor == NULL) || (*Vendor == '\0')) {
++    return TRUE;
++  }
++
++  return (BOOLEAN)(HasPrefixCaseInsensitive (Vendor, "QEMU") ||
++                   HasPrefixCaseInsensitive (Vendor, "SeaBIOS") ||
++                   HasPrefixCaseInsensitive (Vendor, "Bochs") ||
++                   HasPrefixCaseInsensitive (Vendor, "EDK") ||
++                   HasPrefixCaseInsensitive (Vendor, "OVMF"));
++}
++
++STATIC
++VOID
++PadFixedAscii (
++  IN  CONST CHAR8  *Src,
++  OUT CHAR8        *Dst,
++  IN  UINTN        Width
++  )
++{
++  UINTN  Idx;
++  UINTN  SrcLen;
++
++  SrcLen = AsciiStrLen (Src);
++  for (Idx = 0; Idx < Width; Idx++) {
++    if ((Idx < SrcLen) && (Src[Idx] >= 0x20) && (Src[Idx] <= 0x7E)) {
++      Dst[Idx] = Src[Idx];
++    } else {
++      Dst[Idx] = ' ';
++    }
++  }
++}
++
++STATIC
++UINT64
++PackFixedAsciiLe (
++  IN CONST CHAR8  *Src,
++  IN UINTN        Width
++  )
++{
++  CHAR8   Buf[8];
++  UINT64  Val;
++  UINTN   Idx;
++
++  PadFixedAscii (Src, Buf, Width);
++  Val = 0;
++  for (Idx = 0; Idx < Width; Idx++) {
++    Val |= ((UINT64)(UINT8)Buf[Idx]) << (Idx * 8);
++  }
++
++  return Val;
++}
++
++STATIC
++CONST CHAR8 *
++GetSmbiosString (
++  IN CONST UINT8  *StrArea,
++  IN UINTN        StrAreaLen,
++  IN UINT8        Index
++  )
++{
++  UINT8  Current;
++  UINTN  Pos;
++
++  if ((Index == 0) || (StrArea == NULL) || (StrAreaLen < 2)) {
++    return NULL;
++  }
++
++  Current = 1;
++  Pos     = 0;
++  while (Pos < StrAreaLen) {
++    if (StrArea[Pos] == 0) {
++      return NULL;
++    }
++
++    if (Current == Index) {
++      return (CONST CHAR8 *)&StrArea[Pos];
++    }
++
++    while ((Pos < StrAreaLen) && (StrArea[Pos] != 0)) {
++      Pos++;
++    }
++
++    Pos++;
++    Current++;
++  }
++
++  return NULL;
++}
++
++STATIC
++BOOLEAN
++ReadSmbiosType0Fallback (
++  OUT CHAR8    *VendorOut,
++  IN  UINTN    VendorOutSize,
++  OUT BOOLEAN  *HasRevOut,
++  OUT UINT32   *RevOut,
++  OUT CHAR8    *OemIdOut,
++  OUT CHAR8    *TableIdOut,
++  OUT CHAR8    *CreatorIdOut
++  )
++{
++  FIRMWARE_CONFIG_ITEM  Item;
++  UINTN                 Size;
++  UINTN                 CopyLen;
++  UINT8                 Raw[KILN_SMBIOS_SCAN_MAX];
++  UINTN                 Offset;
++  UINT8                 Type;
++  UINT8                 Len;
++  UINTN                 StrPos;
++  UINTN                 StrEnd;
++  CONST CHAR8           *Vendor;
++  CONST CHAR8           *Version;
++  UINTN                 Idx;
++  UINTN                 OutIdx;
++
++  *HasRevOut    = FALSE;
++  *RevOut       = 0;
++  VendorOut[0]  = '\0';
++  OemIdOut[0]   = '\0';
++  TableIdOut[0] = '\0';
++  CreatorIdOut[0] = '\0';
++
++  if (RETURN_ERROR (QemuFwCfgFindFile ("etc/smbios/smbios-tables", &Item, &Size)) ||
++      (Size < 0x18))
++  {
++    return FALSE;
++  }
++
++  CopyLen = (Size < sizeof (Raw)) ? Size : sizeof (Raw);
++  QemuFwCfgSelectItem (Item);
++  QemuFwCfgReadBytes (CopyLen, Raw);
++
++  Offset = 0;
++  while (Offset + 4 <= CopyLen) {
++    Type = Raw[Offset];
++    Len  = Raw[Offset + 1];
++    if ((Len < 4) || (Offset + Len + 2 > CopyLen)) {
++      break;
++    }
++
++    StrPos = Offset + Len;
++    StrEnd = StrPos;
++    while (StrEnd + 1 < CopyLen) {
++      if ((Raw[StrEnd] == 0) && (Raw[StrEnd + 1] == 0)) {
++        StrEnd += 2;
++        break;
++      }
++
++      StrEnd++;
++    }
++
++    if ((Type == 0) && (Len >= 0x16) && (StrEnd <= CopyLen)) {
++      Vendor  = GetSmbiosString (&Raw[StrPos], StrEnd - StrPos, Raw[Offset + 4]);
++      Version = GetSmbiosString (&Raw[StrPos], StrEnd - StrPos, Raw[Offset + 5]);
++
++      if ((Vendor == NULL) || IsGenericVirtVendor (Vendor)) {
++        return FALSE;
++      }
++
++      AsciiStrnCpyS (VendorOut, VendorOutSize, Vendor, VendorOutSize - 1);
++
++      if ((Raw[Offset + 0x14] != 0xFF) && (Raw[Offset + 0x15] != 0xFF)) {
++        *HasRevOut = TRUE;
++        *RevOut    = (((UINT32)Raw[Offset + 0x14]) << 16) | (UINT32)Raw[Offset + 0x15];
++      }
++
++      OutIdx = 0;
++      for (Idx = 0; (Vendor[Idx] != '\0') && (OutIdx < 6); Idx++) {
++        if (IsAsciiAlphaNum (Vendor[Idx])) {
++          OemIdOut[OutIdx++] = AsciiToUpperChar (Vendor[Idx]);
++        }
++      }
++
++      OemIdOut[OutIdx] = '\0';
++
++      if ((Version != NULL) && (*Version != '\0')) {
++        AsciiStrnCpyS (TableIdOut, 9, Version, 8);
++        OutIdx = 0;
++        for (Idx = 0; (Version[Idx] != '\0') && (OutIdx < 4); Idx++) {
++          if (IsAsciiAlphaNum (Version[Idx])) {
++            CreatorIdOut[OutIdx++] = AsciiToUpperChar (Version[Idx]);
++          }
++        }
++
++        CreatorIdOut[OutIdx] = '\0';
++      }
++
++      if (CreatorIdOut[0] == '\0') {
++        OutIdx = 0;
++        for (Idx = 0; (Vendor[Idx] != '\0') && (OutIdx < 4); Idx++) {
++          if (IsAsciiAlphaNum (Vendor[Idx])) {
++            CreatorIdOut[OutIdx++] = AsciiToUpperChar (Vendor[Idx]);
++          }
++        }
++
++        CreatorIdOut[OutIdx] = '\0';
++      }
++
++      return TRUE;
++    }
++
++    if (Type == 127) {
++      break;
++    }
++
++    if (StrEnd <= Offset) {
++      break;
++    }
++
++    Offset = StrEnd;
++  }
++
++  return FALSE;
++}
++
++VOID
++OemIdentityInitialization (
++  VOID
++  )
++{
++  CHAR8          Vendor[KILN_MAX_VENDOR_CHARS + 1];
++  CHAR8          RevStr[32];
++  CHAR8          OemId[16];
++  CHAR8          TableId[16];
++  CHAR8          CreatorId[16];
++  CHAR8          OemRevStr[32];
++  BOOLEAN        HasVendor;
++  BOOLEAN        HasRev;
++  BOOLEAN        HasOemId;
++  BOOLEAN        HasTableId;
++  BOOLEAN        HasCreatorId;
++  BOOLEAN        HasOemRev;
++  UINT32         RevVal;
++  UINT32         OemRevVal;
++  CHAR8          FbVendor[KILN_MAX_VENDOR_CHARS + 1];
++  BOOLEAN        FbHasRev;
++  UINT32         FbRev;
++  CHAR8          FbOemId[7];
++  CHAR8          FbTableId[9];
++  CHAR8          FbCreatorId[5];
++  CHAR16         VendorW[KILN_MAX_VENDOR_CHARS + 1];
++  CHAR8          OemIdPadded[7];
++  UINTN          Len;
++  UINTN          Idx;
++  UINTN          Size;
++  UINT64         TableIdVal;
++  UINT32         CreatorIdVal;
++  RETURN_STATUS  Status;
++
++  HasVendor    = ReadFwCfgLine (KILN_FWCFG_FIRMWARE_VENDOR, Vendor, sizeof (Vendor));
++  HasRev       = ReadFwCfgLine (KILN_FWCFG_FIRMWARE_REVISION, RevStr, sizeof (RevStr)) &&
++                 ParseUint32Flexible (RevStr, &RevVal);
++  HasOemId     = ReadFwCfgLine (KILN_FWCFG_ACPI_OEM_ID, OemId, sizeof (OemId));
++  HasTableId   = ReadFwCfgLine (KILN_FWCFG_ACPI_OEM_TABLE_ID, TableId, sizeof (TableId));
++  HasCreatorId = ReadFwCfgLine (KILN_FWCFG_ACPI_CREATOR_ID, CreatorId, sizeof (CreatorId));
++  HasOemRev    = ReadFwCfgLine (KILN_FWCFG_ACPI_OEM_REVISION, OemRevStr, sizeof (OemRevStr)) &&
++                 ParseUint32Flexible (OemRevStr, &OemRevVal);
++
++  if (!HasVendor || !HasRev || !HasOemId || !HasTableId || !HasCreatorId) {
++    if (ReadSmbiosType0Fallback (
++          FbVendor,
++          sizeof (FbVendor),
++          &FbHasRev,
++          &FbRev,
++          FbOemId,
++          FbTableId,
++          FbCreatorId
++          ))
++    {
++      if (!HasVendor && (FbVendor[0] != '\0')) {
++        AsciiStrCpyS (Vendor, sizeof (Vendor), FbVendor);
++        HasVendor = TRUE;
++      }
++
++      if (!HasRev && FbHasRev) {
++        RevVal = FbRev;
++        HasRev = TRUE;
++      }
++
++      if (!HasOemId && (FbOemId[0] != '\0')) {
++        AsciiStrCpyS (OemId, sizeof (OemId), FbOemId);
++        HasOemId = TRUE;
++      }
++
++      if (!HasTableId && (FbTableId[0] != '\0')) {
++        AsciiStrCpyS (TableId, sizeof (TableId), FbTableId);
++        HasTableId = TRUE;
++      }
++
++      if (!HasCreatorId && (FbCreatorId[0] != '\0')) {
++        AsciiStrCpyS (CreatorId, sizeof (CreatorId), FbCreatorId);
++        HasCreatorId = TRUE;
++      }
++    }
++  }
++
++  if (HasVendor) {
++    Len = AsciiStrLen (Vendor);
++    if (Len > KILN_MAX_VENDOR_CHARS) {
++      Len = KILN_MAX_VENDOR_CHARS;
++    }
++
++    for (Idx = 0; Idx < Len; Idx++) {
++      VendorW[Idx] = (CHAR16)(UINT8)Vendor[Idx];
++    }
++
++    VendorW[Len] = L'\0';
++    Size         = (Len + 1) * sizeof (CHAR16);
++    Status       = PcdSetPtrS (PcdFirmwareVendor, &Size, VendorW);
++    if (RETURN_ERROR (Status)) {
++      DEBUG ((DEBUG_WARN, "OemIdentity: PcdSetPtrS(PcdFirmwareVendor) failed: %r\n", Status));
++    }
++  }
++
++  if (HasRev) {
++    Status = PcdSet32S (PcdFirmwareRevision, RevVal);
++    if (RETURN_ERROR (Status)) {
++      DEBUG ((DEBUG_WARN, "OemIdentity: PcdSet32S(PcdFirmwareRevision) failed: %r\n", Status));
++    }
++  }
++
++  if (HasOemId) {
++    PadFixedAscii (OemId, OemIdPadded, 6);
++    OemIdPadded[6] = '\0';
++    Size           = sizeof (OemIdPadded);
++    Status         = PcdSetPtrS (PcdAcpiDefaultOemId, &Size, OemIdPadded);
++    if (RETURN_ERROR (Status)) {
++      DEBUG ((DEBUG_WARN, "OemIdentity: PcdSetPtrS(PcdAcpiDefaultOemId) failed: %r\n", Status));
++    }
++  }
++
++  if (HasTableId) {
++    TableIdVal = PackFixedAsciiLe (TableId, 8);
++    Status     = PcdSet64S (PcdAcpiDefaultOemTableId, TableIdVal);
++    if (RETURN_ERROR (Status)) {
++      DEBUG ((DEBUG_WARN, "OemIdentity: PcdSet64S(PcdAcpiDefaultOemTableId) failed: %r\n", Status));
++    }
++  }
++
++  if (HasCreatorId) {
++    CreatorIdVal = (UINT32)PackFixedAsciiLe (CreatorId, 4);
++    Status       = PcdSet32S (PcdAcpiDefaultCreatorId, CreatorIdVal);
++    if (RETURN_ERROR (Status)) {
++      DEBUG ((DEBUG_WARN, "OemIdentity: PcdSet32S(PcdAcpiDefaultCreatorId) failed: %r\n", Status));
++    }
++  }
++
++  if (HasOemRev) {
++    (VOID)PcdSet32S (PcdAcpiDefaultOemRevision, OemRevVal);
++  } else if (HasOemId || HasTableId || HasCreatorId) {
++    (VOID)PcdSet32S (PcdAcpiDefaultOemRevision, 1);
++  }
++
++  if (HasVendor || HasRev || HasOemId || HasTableId || HasCreatorId) {
++    DEBUG ((
++      DEBUG_INFO,
++      "OemIdentity: Vendor=\"%a\" Rev=0x%x OemId=\"%a\" TableId=\"%a\" CreatorId=\"%a\"\n",
++      HasVendor ? Vendor : "(default)",
++      HasRev ? RevVal : PcdGet32 (PcdFirmwareRevision),
++      HasOemId ? OemId : "(default)",
++      HasTableId ? TableId : "(default)",
++      HasCreatorId ? CreatorId : "(default)"
++      ));
++  }
++}
+diff --git a/OvmfPkg/PlatformPei/Platform.c b/OvmfPkg/PlatformPei/Platform.c
+index c2085cd..211027e 100644
+--- a/OvmfPkg/PlatformPei/Platform.c
++++ b/OvmfPkg/PlatformPei/Platform.c
+@@ -321,6 +321,8 @@ CompleteInitialization (
+     PlatformIdInitialization (PeiServices);
+   }
+ 
++  OemIdentityInitialization ();
++
+   IntelTdxInitialize ();
+   InstallFeatureControlCallback (PlatformInfoHob);
+   if (PlatformInfoHob->SmmSmramRequire) {
+diff --git a/OvmfPkg/PlatformPei/Platform.h b/OvmfPkg/PlatformPei/Platform.h
+index b2967ea..14c7236 100644
+--- a/OvmfPkg/PlatformPei/Platform.h
++++ b/OvmfPkg/PlatformPei/Platform.h
+@@ -110,6 +110,11 @@ SevInitializeRam (
+   VOID
+   );
+ 
++VOID
++OemIdentityInitialization (
++  VOID
++  );
++
+ VOID
+ CompleteInitialization (
+   IN EFI_HOB_PLATFORM_INFO   *PlatformInfoHob,
+diff --git a/OvmfPkg/PlatformPei/PlatformPei.inf b/OvmfPkg/PlatformPei/PlatformPei.inf
+index 1f1616c..3eb81c7 100644
+--- a/OvmfPkg/PlatformPei/PlatformPei.inf
++++ b/OvmfPkg/PlatformPei/PlatformPei.inf
+@@ -29,6 +29,7 @@
+   Fv.c
+   MemDetect.c
+   MemTypeInfo.c
++  OemIdentity.c
+   Platform.c
+   Platform.h
+   PlatformId.c
+@@ -124,6 +125,12 @@
+   gEfiMdePkgTokenSpaceGuid.PcdConfidentialComputingGuestAttr
+   gUefiCpuPkgTokenSpaceGuid.PcdGhcbHypervisorFeatures
+   gEfiMdeModulePkgTokenSpaceGuid.PcdTdxSharedBitMask
++  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor
++  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareRevision
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemId
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemTableId
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultCreatorId
++  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemRevision
+ 
+ [FixedPcd]
+   gUefiOvmfPkgTokenSpaceGuid.PcdOvmfCpuidBase
+diff --git a/OvmfPkg/SmbiosPlatformDxe/SmbiosPlatformDxe.c b/OvmfPkg/SmbiosPlatformDxe/SmbiosPlatformDxe.c
+index e929da6..9aeb433 100644
+--- a/OvmfPkg/SmbiosPlatformDxe/SmbiosPlatformDxe.c
++++ b/OvmfPkg/SmbiosPlatformDxe/SmbiosPlatformDxe.c
+@@ -143,7 +143,7 @@ InstallAllStructures (
+     UINTN   VendLen, VersLen, DateLen;
+     CHAR8   *Type0;
+ 
+-    VendStr = (CHAR16 *)FixedPcdGetPtr (PcdFirmwareVendor);
++    VendStr = (CHAR16 *)PcdGetPtr (PcdFirmwareVendor);
+     VendLen = StrLen (VendStr);
+     if (VendLen < 3) {
+       VendStr = L"unknown";
