@@ -1,6 +1,6 @@
 # kiln-ovmf
 
-面向 [Kiln](https://github.com/Renolis-Lyle/kiln)、[kiln-qemu](https://github.com/Renolis-Lyle/kiln-qemu) 与 [kiln-hardware-profile](https://github.com/Renolis-Lyle/kiln-hardware-profile) 的**通用动态 OEM UEFI 固件构建仓库**，基于上游 **`edk2-stable202611`**（4 MB + SMM + Secure Boot + TPM 2.0）。
+面向 [Kiln](https://github.com/kiln-vm/kiln)、[kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 与 [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) 的**通用动态 OEM UEFI 固件构建仓库**，基于上游 **`edk2-stable202611`**（4 MB + SMM + Secure Boot + TPM 2.0）。
 
 ## 核心特点
 
