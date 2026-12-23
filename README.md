@@ -36,7 +36,7 @@ The repository contains the patch, a boot logo, and four scripts: build, install
 
 | | |
 | :--- | :--- |
-| **Latest release** | [`v1.1.0`](https://github.com/kiln-vm/kiln-ovmf/releases/tag/v1.1.0) (2026-12-21) |
+| **Latest release** | [`v1.1.1`](https://github.com/kiln-vm/kiln-ovmf/releases/tag/v1.1.1) (2026-12-23) |
 | **Upstream base** | `edk2-stable202611` ([tianocore/edk2](https://github.com/tianocore/edk2)) |
 | **Firmware build** | `OvmfPkgX64`, `RELEASE`, GCC: 4 MB flash, SMM, Secure Boot, TPM 2.0 |
 | **Artifacts** | `OVMF_CODE.secboot.4m.fd`, `OVMF_VARS.4m.fd`, `OVMF_VARS.secboot.4m.fd` (Microsoft keys enrolled) |
@@ -87,7 +87,7 @@ The repository contains the patch, a boot logo, and four scripts: build, install
 
 **Boot lane (every VM start).** QEMU maps the code image as pflash unit 0 and a per-VM copy of the variable store as unit 1, and exposes any `opt/org.kiln/*` keys and its SMBIOS tables through `fw_cfg`. `OemIdentity.c` runs in `PlatformPei`, resolves each field (key, then Type 0, then default) and stores it in the dynamic PCD database. The DXE drivers that already consume these PCDs build the system table and the firmware's own ACPI tables from them, so the guest sees one consistent value per field.
 
-The flash pair itself, with sizes read from the firmware-volume headers of the v1.1.0 images:
+The flash pair itself, with sizes read from the firmware-volume headers of the release images (identical in v1.1.0 and v1.1.1):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/flash-layout-dark.svg">
@@ -134,7 +134,7 @@ flowchart LR
 
 ## In action
 
-All output below was captured from real runs of the v1.1.0 images on an x86_64 KVM host.
+All output below was captured from real runs of the release images (identical in v1.1.0 and v1.1.1) on an x86_64 KVM host.
 
 ### What the guest sees
 
@@ -195,7 +195,7 @@ A variable store after a first boot of a VM with a blank disk and a virtio NIC, 
 | Run the firmware | x86_64 host with KVM; QEMU with the `q35` machine, `smm=on` and `-global driver=cfi.pflash01,property=secure,value=on` (the image is built with `SMM_REQUIRE`) |
 | Install | root, for `/etc/qemu/` |
 | Build | `git`, `gcc`, `g++`, `make`, `python3`, `nasm`, `iasl` (checked by `build.sh`), libuuid headers, network access to GitHub; `virt-fw-vars` for the Microsoft-enrolled variable store |
-| Test | KVM, `mkfs.fat` (dosfstools), `mmd`/`mcopy` (mtools), QEMU data in `/usr/share/qemu`, and an x64 UEFI Shell that includes `acpiview` |
+| Test | KVM, `mkfs.fat` (dosfstools), `mmd`/`mcopy` (mtools), QEMU data in `/usr/share/qemu`, and the UEFI Shell with `acpiview` that `build.sh` builds by default |
 | Clean NVRAM | `virt-fw-vars`; the VM must be stopped |
 
 ## Installation
@@ -206,12 +206,12 @@ The `.fd` images do not depend on the host distribution. Download the release as
 
 ```bash
 git clone https://github.com/kiln-vm/kiln-ovmf.git && cd kiln-ovmf
-gh release download v1.1.0 -R kiln-vm/kiln-ovmf -D dist
+gh release download v1.1.1 -R kiln-vm/kiln-ovmf -D dist
 (cd dist && sha256sum -c SHA256SUMS.txt)
 sudo ./scripts/install.sh
 ```
 
-Without `gh`, download `OVMF_CODE.secboot.4m.fd`, `OVMF_VARS.secboot.4m.fd` and `SHA256SUMS.txt` from the [release page](https://github.com/kiln-vm/kiln-ovmf/releases/tag/v1.1.0). `install.sh` also accepts another directory: `sudo ./scripts/install.sh /path/to/images`.
+Without `gh`, download `OVMF_CODE.secboot.4m.fd`, `OVMF_VARS.secboot.4m.fd` and `SHA256SUMS.txt` from the [release page](https://github.com/kiln-vm/kiln-ovmf/releases/tag/v1.1.1). `install.sh` also accepts another directory: `sudo ./scripts/install.sh /path/to/images`.
 
 ### From source
 
@@ -328,6 +328,7 @@ Empty values and values that do not parse are ignored, as if the key were absent
 | `OUT_DIR` | `dist` | Where the images and `SHA256SUMS.txt` go |
 | `LOGO_BMP` | `assets/logo.bmp` | Boot logo; `none` keeps the upstream one |
 | `ENROLL_KEYS` | `1` | `1` writes `OVMF_VARS.secboot.4m.fd` when `virt-fw-vars` is available |
+| `BUILD_TEST_SHELL` | `1` | `1` also builds the ShellPkg UEFI Shell (with `acpiview`) that `test-qemu.py` boots |
 | `JOBS` | `nproc` | Parallel jobs |
 
 ### Install variables (`scripts/install.sh`)
@@ -349,9 +350,9 @@ Installed files: `/etc/qemu/OVMF_CODE.secboot.4m.fd`, `/etc/qemu/OVMF_VARS.secbo
 | `./scripts/clean-nvram.py NVRAM` | List `Boot####` entries and the cleaned `BootOrder` (dry run) |
 | `./scripts/clean-nvram.py --apply NVRAM` | Back up to `NVRAM.bak`, delete the marked entries, rewrite `BootOrder` |
 
-`test-qemu.py` arguments default to `.cache/edk2/Build/OvmfX64/RELEASE_GCC/FV/OVMF_CODE.fd`, `…/OVMF_VARS.fd` and the ShellPkg build output `.cache/edk2/Build/Shell/RELEASE_GCC/X64/Shell_EA4BB293-2D7F-4456-A681-1F22F42CD0BC.efi`; `build.sh` does not build the Shell, so build ShellPkg in the same tree or pass a Shell that includes `acpiview`. QEMU comes from `QEMU_BIN`, else `/opt/kiln-qemu/bin/qemu-system-x86_64`, else `PATH`. The Secure Boot case runs only if `/etc/qemu/OVMF_VARS.secboot.4m.fd` exists.
+`test-qemu.py` arguments default to `.cache/edk2/Build/OvmfX64/RELEASE_GCC/FV/OVMF_CODE.fd`, `…/OVMF_VARS.fd` and the ShellPkg build output `.cache/edk2/Build/Shell/RELEASE_GCC/X64/Shell_EA4BB293-2D7F-4456-A681-1F22F42CD0BC.efi`; `build.sh` builds that Shell unless `BUILD_TEST_SHELL=0`. Another Shell can be passed as the third argument, but it must include `acpiview`. QEMU comes from `QEMU_BIN`, else `/opt/kiln-qemu/bin/qemu-system-x86_64`, else `PATH`. The Secure Boot case runs only if `/etc/qemu/OVMF_VARS.secboot.4m.fd` exists.
 
-`clean-nvram.py` also accepts `--keep-all-non-qemu`; in v1.1.0 it does not change which entries are marked. Run it only while the VM is stopped; files under `/var/lib/kiln/vms/<ID>/` may need `sudo`.
+Run `clean-nvram.py` only while the VM is stopped; files under `/var/lib/kiln/vms/<ID>/` may need `sudo`.
 
 ## Ecosystem
 
@@ -365,7 +366,7 @@ Installed files: `/etc/qemu/OVMF_CODE.secboot.4m.fd`, `/etc/qemu/OVMF_VARS.secbo
 | :--- | :--- | :--- | :--- | :--- |
 | [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust | public |
 | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 subsystem patches | v1.1.1 | C | private |
-| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.0 | EDK II / Python | public |
+| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python | public |
 | [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.2.1 | Python | public |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go | public |
 

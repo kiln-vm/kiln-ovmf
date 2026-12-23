@@ -12,6 +12,7 @@ EDK2_DIR="${EDK2_DIR:-$REPO_DIR/.cache/edk2}"
 OUT_DIR="${OUT_DIR:-$REPO_DIR/dist}"
 LOGO_BMP="${LOGO_BMP:-$REPO_DIR/assets/logo.bmp}"
 ENROLL_KEYS="${ENROLL_KEYS:-1}"
+BUILD_TEST_SHELL="${BUILD_TEST_SHELL:-1}"
 JOBS="${JOBS:-$(nproc)}"
 
 EXPECTED_CODE_SIZE=3653632
@@ -97,6 +98,19 @@ build -n "$JOBS" \
   -D NETWORK_HTTP_BOOT_ENABLE=TRUE \
   -D NETWORK_TLS_ENABLE=TRUE \
   -D BUILD_SHELL=FALSE
+
+if [ "$BUILD_TEST_SHELL" = "1" ]; then
+  # The ShellPkg instance with FILE_GUID EA4BB293-... links every shell
+  # command library, acpiview included; scripts/test-qemu.py boots it from
+  # Build/Shell/RELEASE_GCC/X64/Shell_EA4BB293-2D7F-4456-A681-1F22F42CD0BC.efi.
+  echo "==> Building the UEFI Shell used by scripts/test-qemu.py"
+  build -n "$JOBS" \
+    -a X64 \
+    -t GCC \
+    -b RELEASE \
+    -p ShellPkg/ShellPkg.dsc \
+    -m ShellPkg/Application/Shell/Shell.inf
+fi
 
 CODE_SRC="$EDK2_DIR/Build/OvmfX64/RELEASE_GCC/FV/OVMF_CODE.fd"
 VARS_SRC="$EDK2_DIR/Build/OvmfX64/RELEASE_GCC/FV/OVMF_VARS.fd"

@@ -36,7 +36,7 @@ kiln-ovmf 基于上游 EDK II `edk2-stable202611` 构建一份 OVMF（QEMU/KVM �
 
 | | |
 | :--- | :--- |
-| **最新版本** | [`v1.1.0`](https://github.com/kiln-vm/kiln-ovmf/releases/tag/v1.1.0)（2026-12-21） |
+| **最新版本** | [`v1.1.1`](https://github.com/kiln-vm/kiln-ovmf/releases/tag/v1.1.1)（2026-12-23） |
 | **上游基线** | `edk2-stable202611`（[tianocore/edk2](https://github.com/tianocore/edk2)） |
 | **固件构建** | `OvmfPkgX64`、`RELEASE`、GCC：4 MB 闪存、SMM、安全启动、TPM 2.0 |
 | **产物** | `OVMF_CODE.secboot.4m.fd`、`OVMF_VARS.4m.fd`、`OVMF_VARS.secboot.4m.fd`（已预置微软密钥） |
@@ -87,7 +87,7 @@ kiln-ovmf 基于上游 EDK II `edk2-stable202611` 构建一份 OVMF（QEMU/KVM �
 
 **启动（每次开机）。** QEMU 把代码镜像映射为 pflash unit 0，把每台虚拟机自己的变量存储副本映射为 unit 1，并通过 `fw_cfg` 提供 `opt/org.kiln/*` 键和它的 SMBIOS 表。`OemIdentity.c` 在 `PlatformPei` 中逐个字段确定取值（键 → Type 0 → 默认值），写入动态 PCD 数据库。原本就读取这些 PCD 的 DXE 驱动据此生成系统表和固件自己的 ACPI 表，于是客户机看到的每个字段都只有一个一致的值。
 
-闪存镜像对本身的布局，字节数读自 v1.1.0 镜像的固件卷头：
+闪存镜像对本身的布局，字节数读自发布镜像的固件卷头（v1.1.0 与 v1.1.1 相同）：
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/flash-layout-zh-dark.svg">
@@ -134,7 +134,7 @@ flowchart LR
 
 ## 运行效果
 
-以下输出均来自在 x86_64 KVM 宿主机上实际运行 v1.1.0 镜像的结果。
+以下输出均来自在 x86_64 KVM 宿主机上实际运行发布镜像（v1.1.0 与 v1.1.1 相同）的结果。
 
 ### 客户机看到什么
 
@@ -195,7 +195,7 @@ boot() {
 | 运行固件 | 支持 KVM 的 x86_64 宿主机；QEMU `q35` 机型、`smm=on` 以及 `-global driver=cfi.pflash01,property=secure,value=on`（镜像以 `SMM_REQUIRE` 构建） |
 | 安装 | root 权限，用于写 `/etc/qemu/` |
 | 构建 | `git`、`gcc`、`g++`、`make`、`python3`、`nasm`、`iasl`（由 `build.sh` 检查），libuuid 头文件，能访问 GitHub；生成预置微软密钥的变量存储需要 `virt-fw-vars` |
-| 测试 | KVM、`mkfs.fat`（dosfstools）、`mmd`/`mcopy`（mtools）、`/usr/share/qemu` 中的 QEMU 数据文件，以及一个包含 `acpiview` 的 x64 UEFI Shell |
+| 测试 | KVM、`mkfs.fat`（dosfstools）、`mmd`/`mcopy`（mtools）、`/usr/share/qemu` 中的 QEMU 数据文件，以及 `build.sh` 默认构建的、带 `acpiview` 的 UEFI Shell |
 | 清理 NVRAM | `virt-fw-vars`；虚拟机必须已关机 |
 
 ## 安装
@@ -206,12 +206,12 @@ boot() {
 
 ```bash
 git clone https://github.com/kiln-vm/kiln-ovmf.git && cd kiln-ovmf
-gh release download v1.1.0 -R kiln-vm/kiln-ovmf -D dist
+gh release download v1.1.1 -R kiln-vm/kiln-ovmf -D dist
 (cd dist && sha256sum -c SHA256SUMS.txt)
 sudo ./scripts/install.sh
 ```
 
-没有 `gh` 时，从 [Release 页面](https://github.com/kiln-vm/kiln-ovmf/releases/tag/v1.1.0)下载 `OVMF_CODE.secboot.4m.fd`、`OVMF_VARS.secboot.4m.fd` 和 `SHA256SUMS.txt`。`install.sh` 也可以指定其他目录：`sudo ./scripts/install.sh /path/to/images`。
+没有 `gh` 时，从 [Release 页面](https://github.com/kiln-vm/kiln-ovmf/releases/tag/v1.1.1)下载 `OVMF_CODE.secboot.4m.fd`、`OVMF_VARS.secboot.4m.fd` 和 `SHA256SUMS.txt`。`install.sh` 也可以指定其他目录：`sudo ./scripts/install.sh /path/to/images`。
 
 ### 从源码构建
 
@@ -328,6 +328,7 @@ QEMU 自己的表从 `q35` 机型属性 `x-oem-id` 和 `x-oem-table-id` 取 OEM 
 | `OUT_DIR` | `dist` | 镜像和 `SHA256SUMS.txt` 的输出目录 |
 | `LOGO_BMP` | `assets/logo.bmp` | 开机 Logo；`none` 保留上游 Logo |
 | `ENROLL_KEYS` | `1` | 为 `1` 且有 `virt-fw-vars` 时生成 `OVMF_VARS.secboot.4m.fd` |
+| `BUILD_TEST_SHELL` | `1` | 为 `1` 时同时构建 `test-qemu.py` 启动用的 ShellPkg UEFI Shell（带 `acpiview`） |
 | `JOBS` | `nproc` | 并行任务数 |
 
 ### 安装参数（`scripts/install.sh`）
@@ -349,9 +350,9 @@ QEMU 自己的表从 `q35` 机型属性 `x-oem-id` 和 `x-oem-table-id` 取 OEM 
 | `./scripts/clean-nvram.py NVRAM` | 列出 `Boot####` 项和清理后的 `BootOrder`（只读演练） |
 | `./scripts/clean-nvram.py --apply NVRAM` | 备份为 `NVRAM.bak`，删除标记项，重写 `BootOrder` |
 
-`test-qemu.py` 的参数默认依次为 `.cache/edk2/Build/OvmfX64/RELEASE_GCC/FV/OVMF_CODE.fd`、`…/OVMF_VARS.fd`，以及 ShellPkg 的构建产物 `.cache/edk2/Build/Shell/RELEASE_GCC/X64/Shell_EA4BB293-2D7F-4456-A681-1F22F42CD0BC.efi`。`build.sh` 不构建 Shell，所以需要在同一棵源码树里构建 ShellPkg，或者传入一个包含 `acpiview` 的 Shell。QEMU 依次取 `QEMU_BIN`、`/opt/kiln-qemu/bin/qemu-system-x86_64`、`PATH` 中的版本。只有 `/etc/qemu/OVMF_VARS.secboot.4m.fd` 存在时才运行安全启动用例。
+`test-qemu.py` 的参数默认依次为 `.cache/edk2/Build/OvmfX64/RELEASE_GCC/FV/OVMF_CODE.fd`、`…/OVMF_VARS.fd`，以及 ShellPkg 的构建产物 `.cache/edk2/Build/Shell/RELEASE_GCC/X64/Shell_EA4BB293-2D7F-4456-A681-1F22F42CD0BC.efi`。除非设置 `BUILD_TEST_SHELL=0`，`build.sh` 会构建这个 Shell；也可以用第三个参数传入其他 Shell，但必须包含 `acpiview`。QEMU 依次取 `QEMU_BIN`、`/opt/kiln-qemu/bin/qemu-system-x86_64`、`PATH` 中的版本。只有 `/etc/qemu/OVMF_VARS.secboot.4m.fd` 存在时才运行安全启动用例。
 
-`clean-nvram.py` 还接受 `--keep-all-non-qemu`；在 v1.1.0 中它不改变标记哪些项。只在虚拟机关机时运行；`/var/lib/kiln/vms/<ID>/` 下的文件可能需要 `sudo`。
+`clean-nvram.py` 只在虚拟机关机时运行；`/var/lib/kiln/vms/<ID>/` 下的文件可能需要 `sudo`。
 
 ## 生态
 
@@ -365,7 +366,7 @@ QEMU 自己的表从 `q35` 机型属性 `x-oem-id` 和 `x-oem-table-id` 取 OEM 
 | :--- | :--- | :--- | :--- | :--- |
 | [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.9.3 | Rust | 公开 |
 | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 个子系统补丁 | v1.1.1 | C | 私有 |
-| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.0 | EDK II / Python | 公开 |
+| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python | 公开 |
 | [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.2.1 | Python | 公开 |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows 客户机身份与一致性检查工具 | v1.2.0 | Go | 公开 |
 

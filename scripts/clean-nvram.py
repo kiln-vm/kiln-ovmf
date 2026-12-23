@@ -60,7 +60,6 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Inspect and clean redundant UEFI BootXXXX entries in nvram.fd")
     ap.add_argument("nvram", type=Path, help="Path to offline nvram.fd (VM must be stopped!)")
     ap.add_argument("--apply", action="store_true", help="Actually write cleaned nvram.fd (creates .bak backup)")
-    ap.add_argument("--keep-all-non-qemu", action="store_true", help="Only prune entries containing QEMU/UiApp/Shell/Misc/PXE/HTTP")
     args = ap.parse_args()
 
     if not args.nvram.is_file():
