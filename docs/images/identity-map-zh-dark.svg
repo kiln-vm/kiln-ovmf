@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 596" width="1280" height="596" role="img" aria-label="fw_cfg key to guest-visible field map">
+<title>fw_cfg key to guest-visible field map</title>
+<defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace; }
+    .t-text { fill: #f0f6fc; }
+    .t-muted { fill: #9198a1; }
+    .t-subtle { fill: #6e7681; }
+    
+  </style>
+<linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#151b23"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#3d444d"/></pattern><marker id="arrow-acc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#2dd4bf"/></marker>
+<marker id="arrow-base" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#9198a1"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="596" rx="16" fill="url(#bg-grad)" stroke="none" stroke-width="1"/>
+<rect x="0.5" y="0.5" width="1279" height="595" rx="16" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="40" y="48" class="sans t-text" font-size="20" font-weight="700" text-anchor="start" xml:space="preserve">从 fw_cfg 键到客户机看到的字段</text><text x="40" y="70" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">OemIdentity.c 逐个读取键；缺少的键回退到 SMBIOS Type 0，否则保留原版默认值</text>
+<text x="42" y="116" class="sans t-subtle" font-size="10.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">FW_CFG 键</text>
+<text x="368" y="116" class="sans t-subtle" font-size="10.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">SMBIOS TYPE 0 回退</text>
+<text x="630" y="116" class="sans t-subtle" font-size="10.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">动态 PCD · 默认值</text>
+<text x="926" y="116" class="sans t-subtle" font-size="10.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">客户机可见字段</text>
+<rect x="40" y="134" width="300" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="40" y="132" width="300" height="58" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="40" y="132" width="300" height="58" rx="12" fill="#2dd4bf" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="40.5" y="132.5" width="299" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="56" y="155" class="mono t-subtle" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">opt/org.kiln/</text>
+<text x="56" y="174" class="mono" fill="#2dd4bf" font-size="14" font-weight="600" text-anchor="start" xml:space="preserve">firmware-vendor</text>
+<rect x="366" y="132" width="236" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="366.5" y="132.5" width="235" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="380" y="165.5" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">Type 0 厂商字符串</text>
+<rect x="628" y="134" width="270" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="628" y="132" width="270" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="628.5" y="132.5" width="269" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="642" y="158" class="mono t-text" font-size="12.5" font-weight="600" text-anchor="start" xml:space="preserve">PcdFirmwareVendor</text>
+<text x="642" y="176" class="mono t-subtle" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">默认 L&quot;EDK II&quot;</text>
+<rect x="924" y="134" width="316" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="924" y="132" width="316" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="924.5" y="132.5" width="315" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="938" y="158" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">EFI_SYSTEM_TABLE.FirmwareVendor</text>
+<text x="938" y="176" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">+ OVMF 自建 Type 0 的厂商</text>
+<path d="M343,161 L361,161" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-base)"/>
+<path d="M605,161 L623,161" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<path d="M901,161 L919,161" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="40" y="202" width="300" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="40" y="200" width="300" height="58" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="40" y="200" width="300" height="58" rx="12" fill="#2dd4bf" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="40.5" y="200.5" width="299" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="56" y="223" class="mono t-subtle" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">opt/org.kiln/</text>
+<text x="56" y="242" class="mono" fill="#2dd4bf" font-size="14" font-weight="600" text-anchor="start" xml:space="preserve">firmware-revision</text>
+<rect x="366" y="200" width="236" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="366.5" y="200.5" width="235" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="380" y="233.5" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">BIOS release 主.次版本</text>
+<rect x="628" y="202" width="270" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="628" y="200" width="270" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="628.5" y="200.5" width="269" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="642" y="226" class="mono t-text" font-size="12.5" font-weight="600" text-anchor="start" xml:space="preserve">PcdFirmwareRevision</text>
+<text x="642" y="244" class="mono t-subtle" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">默认 0x00010000</text>
+<rect x="924" y="202" width="316" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="924" y="200" width="316" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="924.5" y="200.5" width="315" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="938" y="226" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">EFI_SYSTEM_TABLE.FirmwareRevision</text>
+<text x="938" y="244" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">0x… 十六进制或十进制</text>
+<path d="M343,229 L361,229" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-base)"/>
+<path d="M605,229 L623,229" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<path d="M901,229 L919,229" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="40" y="270" width="300" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="40" y="268" width="300" height="58" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="40" y="268" width="300" height="58" rx="12" fill="#2dd4bf" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="40.5" y="268.5" width="299" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="56" y="291" class="mono t-subtle" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">opt/org.kiln/</text>
+<text x="56" y="310" class="mono" fill="#2dd4bf" font-size="14" font-weight="600" text-anchor="start" xml:space="preserve">acpi-oem-id</text>
+<rect x="366" y="268" width="236" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="366.5" y="268.5" width="235" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="380" y="301.5" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">厂商前 6 个字母数字，转大写</text>
+<rect x="628" y="270" width="270" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="628" y="268" width="270" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="628.5" y="268.5" width="269" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="642" y="294" class="mono t-text" font-size="12.5" font-weight="600" text-anchor="start" xml:space="preserve">PcdAcpiDefaultOemId</text>
+<text x="642" y="312" class="mono t-subtle" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">默认 &quot;INTEL &quot;</text>
+<rect x="924" y="270" width="316" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="924" y="268" width="316" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="924.5" y="268.5" width="315" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="938" y="294" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">OEM ID（6 字节）</text>
+<text x="938" y="312" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">WSMT, BGRT</text>
+<path d="M343,297 L361,297" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-base)"/>
+<path d="M605,297 L623,297" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<path d="M901,297 L919,297" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="40" y="338" width="300" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="40" y="336" width="300" height="58" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="40" y="336" width="300" height="58" rx="12" fill="#2dd4bf" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="40.5" y="336.5" width="299" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="56" y="359" class="mono t-subtle" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">opt/org.kiln/</text>
+<text x="56" y="378" class="mono" fill="#2dd4bf" font-size="14" font-weight="600" text-anchor="start" xml:space="preserve">acpi-oem-table-id</text>
+<rect x="366" y="336" width="236" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="366.5" y="336.5" width="235" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="380" y="369.5" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">版本字符串前 8 个字符</text>
+<rect x="628" y="338" width="270" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="628" y="336" width="270" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="628.5" y="336.5" width="269" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="642" y="362" class="mono t-text" font-size="12.5" font-weight="600" text-anchor="start" xml:space="preserve">PcdAcpiDefaultOemTableId</text>
+<text x="642" y="380" class="mono t-subtle" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">默认 &quot;EDK2    &quot;</text>
+<rect x="924" y="338" width="316" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="924" y="336" width="316" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="924.5" y="336.5" width="315" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="938" y="362" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">OEM 表 ID（8 字节）</text>
+<text x="938" y="380" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">WSMT, BGRT</text>
+<path d="M343,365 L361,365" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-base)"/>
+<path d="M605,365 L623,365" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<path d="M901,365 L919,365" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="40" y="406" width="300" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="40" y="404" width="300" height="58" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="40" y="404" width="300" height="58" rx="12" fill="#2dd4bf" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="40.5" y="404.5" width="299" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="56" y="427" class="mono t-subtle" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">opt/org.kiln/</text>
+<text x="56" y="446" class="mono" fill="#2dd4bf" font-size="14" font-weight="600" text-anchor="start" xml:space="preserve">acpi-creator-id</text>
+<rect x="366" y="404" width="236" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="366.5" y="404.5" width="235" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="380" y="437.5" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">版本（或厂商）前 4 个字母数字</text>
+<rect x="628" y="406" width="270" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="628" y="404" width="270" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="628.5" y="404.5" width="269" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="642" y="430" class="mono t-text" font-size="12.5" font-weight="600" text-anchor="start" xml:space="preserve">PcdAcpiDefaultCreatorId</text>
+<text x="642" y="448" class="mono t-subtle" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">默认 &quot;    &quot;</text>
+<rect x="924" y="406" width="316" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="924" y="404" width="316" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="924.5" y="404.5" width="315" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="938" y="430" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">创建者 ID（4 字节）</text>
+<text x="938" y="448" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">WSMT, BGRT, XSDT</text>
+<path d="M343,433 L361,433" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-base)"/>
+<path d="M605,433 L623,433" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<path d="M901,433 L919,433" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="40" y="474" width="300" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="40" y="472" width="300" height="58" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="40" y="472" width="300" height="58" rx="12" fill="#2dd4bf" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="40.5" y="472.5" width="299" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="56" y="495" class="mono t-subtle" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">opt/org.kiln/</text>
+<text x="56" y="514" class="mono" fill="#2dd4bf" font-size="14" font-weight="600" text-anchor="start" xml:space="preserve">acpi-oem-revision</text>
+<rect x="366" y="472" width="236" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="366.5" y="472.5" width="235" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="380" y="505.5" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">无（设置了任一 ACPI ID 时为 1）</text>
+<rect x="628" y="474" width="270" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="628" y="472" width="270" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="628.5" y="472.5" width="269" height="57" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="642" y="498" class="mono t-text" font-size="12.5" font-weight="600" text-anchor="start" xml:space="preserve">PcdAcpiDefaultOemRevision</text>
+<text x="642" y="516" class="mono t-subtle" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">默认 0x00000002</text>
+<rect x="924" y="474" width="316" height="58" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="924" y="472" width="316" height="58" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="924.5" y="472.5" width="315" height="57" rx="12" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="938" y="498" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">OEM 修订号</text>
+<text x="938" y="516" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">WSMT, BGRT</text>
+<path d="M343,501 L361,501" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-base)"/>
+<path d="M605,501 L623,501" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<path d="M901,501 L919,501" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<text x="40" y="572" class="sans t-muted" font-size="12" font-weight="400" text-anchor="start" xml:space="preserve">键总是优先于回退值。ACPI ID 按字段宽度截断或用空格补齐（0x20–0x7E 以外的字节变为空格）；厂商最多保留 63 个字符。</text>
+</svg>

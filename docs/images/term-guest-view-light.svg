@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 433" width="818" height="433" role="img" aria-label="Guest kernel log for three boots of the same firmware">
+<title>Guest kernel log for three boots of the same firmware</title>
+<defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace; }
+    .t-text { fill: #1f2328; }
+    .t-muted { fill: #59636e; }
+    .t-subtle { fill: #818b98; }
+    
+  </style>
+
+</defs>
+<rect x="0" y="2" width="818" height="433" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/>
+<rect x="0" y="0" width="818" height="433" rx="12" fill="#ffffff" stroke="none" stroke-width="1"/>
+<path d="M0,12 a12,12 0 0 1 12,-12 h794 a12,12 0 0 1 12,12 v26 h-818 z" fill="#f6f8fa"/>
+<path d="M0,38 h818" stroke="#d1d9e0" stroke-width="1"/>
+<rect x="0.5" y="0.5" width="817" height="432" rx="12" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<circle cx="20" cy="19" r="6" fill="#ff5f57"/>
+<circle cx="40" cy="19" r="6" fill="#febc2e"/>
+<circle cx="60" cy="19" r="6" fill="#28c840"/>
+<text x="409" y="23.5" class="mono t-muted" font-size="12.5" font-weight="500" text-anchor="middle" xml:space="preserve">guest kernel log · stock / fw_cfg keys / SMBIOS fallback</text>
+<text x="20" y="69" class="mono" font-size="13" xml:space="preserve"><tspan font-weight="700" fill="#1a7f37">$</tspan><tspan fill="#1f2328"> boot</tspan></text>
+<text x="20" y="89.15" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.000000]</tspan><tspan fill="#1f2328"> efi: EFI v2.7 by </tspan><tspan font-weight="700" fill="#1f2328">EDK II</tspan></text>
+<text x="20" y="109.3" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.003274]</tspan><tspan fill="#1f2328"> ACPI: WSMT 0x000000003BEED000 000028 (v01 </tspan><tspan font-weight="700" fill="#1f2328">INTEL  EDK2     00000002     </tspan><tspan fill="#1f2328"> 01000013)</tspan></text>
+<text x="20" y="129.45" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.003279]</tspan><tspan fill="#1f2328"> ACPI: BGRT 0x000000003BEE4000 000038 (v01 </tspan><tspan font-weight="700" fill="#1f2328">INTEL  EDK2     00000002     </tspan><tspan fill="#1f2328"> 01000013)</tspan></text>
+<text x="20" y="149.6" class="mono" font-size="13" xml:space="preserve"></text>
+<text x="20" y="169.75" class="mono" font-size="13" xml:space="preserve"><tspan font-weight="700" fill="#1a7f37">$</tspan><tspan fill="#1f2328"> boot -fw_cfg name=</tspan><tspan fill="#0969da">opt/org.kiln/firmware-vendor</tspan><tspan fill="#1f2328">,string=LENOVO \</tspan></text>
+<text x="20" y="189.9" class="mono" font-size="13" xml:space="preserve"><tspan fill="#1f2328">       -fw_cfg name=</tspan><tspan fill="#0969da">opt/org.kiln/firmware-revision</tspan><tspan fill="#1f2328">,string=0x0001003d \</tspan></text>
+<text x="20" y="210.05" class="mono" font-size="13" xml:space="preserve"><tspan fill="#1f2328">       -fw_cfg name=</tspan><tspan fill="#0969da">opt/org.kiln/acpi-oem-id</tspan><tspan fill="#1f2328">,string=LENOVO \</tspan></text>
+<text x="20" y="230.2" class="mono" font-size="13" xml:space="preserve"><tspan fill="#1f2328">       -fw_cfg name=</tspan><tspan fill="#0969da">opt/org.kiln/acpi-oem-table-id</tspan><tspan fill="#1f2328">,string=LPCN61WW \</tspan></text>
+<text x="20" y="250.35" class="mono" font-size="13" xml:space="preserve"><tspan fill="#1f2328">       -fw_cfg name=</tspan><tspan fill="#0969da">opt/org.kiln/acpi-creator-id</tspan><tspan fill="#1f2328">,string=LPCN</tspan></text>
+<text x="20" y="270.5" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.000000]</tspan><tspan fill="#1f2328"> efi: EFI v2.7 by </tspan><tspan fill="#1a7f37">LENOVO</tspan></text>
+<text x="20" y="290.65" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.003181]</tspan><tspan fill="#1f2328"> ACPI: WSMT 0x000000003BEED000 000028 (v01 </tspan><tspan fill="#1a7f37">LENOVO LPCN61WW 00000001 LPCN</tspan><tspan fill="#1f2328"> 01000013)</tspan></text>
+<text x="20" y="310.8" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.003185]</tspan><tspan fill="#1f2328"> ACPI: BGRT 0x000000003BEE4000 000038 (v01 </tspan><tspan fill="#1a7f37">LENOVO LPCN61WW 00000001 LPCN</tspan><tspan fill="#1f2328"> 01000013)</tspan></text>
+<text x="20" y="330.95" class="mono" font-size="13" xml:space="preserve"></text>
+<text x="20" y="351.1" class="mono" font-size="13" xml:space="preserve"><tspan font-weight="700" fill="#1a7f37">$</tspan><tspan fill="#1f2328"> boot -smbios </tspan><tspan fill="#9a6700">type=0,vendor=LENOVO,version=LPCN61WW,date=01/15/2025,release=1.61</tspan></text>
+<text x="20" y="371.25" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.000000]</tspan><tspan fill="#1f2328"> efi: EFI v2.7 by </tspan><tspan fill="#1b7c83">LENOVO</tspan></text>
+<text x="20" y="391.4" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.003318]</tspan><tspan fill="#1f2328"> ACPI: WSMT 0x000000003BEED000 000028 (v01 </tspan><tspan fill="#1b7c83">LENOVO LPCN61WW 00000001 LPCN</tspan><tspan fill="#1f2328"> 01000013)</tspan></text>
+<text x="20" y="411.55" class="mono" font-size="13" xml:space="preserve"><tspan fill="#6e7781">[    0.003323]</tspan><tspan fill="#1f2328"> ACPI: BGRT 0x000000003BEE4000 000038 (v01 </tspan><tspan fill="#1b7c83">LENOVO LPCN61WW 00000001 LPCN</tspan><tspan fill="#1f2328"> 01000013)</tspan></text>
+</svg>
