@@ -30,6 +30,16 @@
 
 kiln-ovmf builds one OVMF (UEFI firmware for QEMU/KVM guests) from upstream EDK II `edk2-stable202611` with a small patch: the firmware vendor, firmware revision and the ACPI OEM header fields become runtime values that QEMU passes in through `-fw_cfg`. It is for people who run [Kiln](https://github.com/kiln-vm/kiln) or plain QEMU and want each VM to present a coherent OEM firmware identity. Instead of compiling one firmware per vendor, you install a single 4 MB Secure Boot image and choose the identity per VM at start-up.
 
+> [!TIP]
+> **Recommended setup: the full kiln-vm stack.** Run VMs with [Kiln](https://github.com/kiln-vm/kiln), use
+> [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) as the QEMU binary and [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) as the UEFI
+> firmware, add [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) for a coherent OEM hardware
+> identity, and check the result inside Windows with [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check). Each
+> part also works on its own with stock QEMU and OVMF, but only together does one identity reach
+> SMBIOS, ACPI, PCI and the firmware: kiln-qemu patches 0002–0004 add the QEMU options
+> kiln-hardware-profile writes, and kiln-ovmf applies the identity to the tables the firmware
+> builds itself.
+
 ## Overview
 
 The repository contains the patch, a boot logo, and four scripts: build, install, a live KVM test suite, and an offline NVRAM boot-entry cleaner. Prebuilt images are attached to every release, so building is optional.
@@ -192,7 +202,7 @@ A variable store after a first boot of a VM with a blank disk and a virtio NIC, 
 
 | Use | Needs |
 | :--- | :--- |
-| Run the firmware | x86_64 host with KVM; QEMU with the `q35` machine, `smm=on` and `-global driver=cfi.pflash01,property=secure,value=on` (the image is built with `SMM_REQUIRE`) |
+| Run the firmware | x86_64 host with KVM; QEMU (recommended: [kiln-qemu](https://github.com/kiln-vm/kiln-qemu)) with the `q35` machine, `smm=on` and `-global driver=cfi.pflash01,property=secure,value=on` (the image is built with `SMM_REQUIRE`) |
 | Install | root, for `/etc/qemu/` |
 | Build | `git`, `gcc`, `g++`, `make`, `python3`, `nasm`, `iasl` (checked by `build.sh`), libuuid headers, network access to GitHub; `virt-fw-vars` for the Microsoft-enrolled variable store |
 | Test | KVM, `mkfs.fat` (dosfstools), `mmd`/`mcopy` (mtools), QEMU data in `/usr/share/qemu`, and the UEFI Shell with `acpiview` that `build.sh` builds by default |
@@ -362,13 +372,13 @@ Run `clean-nvram.py` only while the VM is stopped; files under `/var/lib/kiln/vm
   <img alt="The Kiln ecosystem: kiln-hardware-profile, kiln, kiln-qemu, kiln-ovmf, kiln-vm-check" src="docs/images/ecosystem-light.svg" width="100%">
 </picture>
 
-| Repository | Role | Latest | Language | Visibility |
-| :--- | :--- | :--- | :--- | :--- |
-| [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust | public |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 subsystem patches | v1.1.1 | C | private |
-| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python | public |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.2.1 | Python | public |
-| [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go | public |
+| Repository | Role | Latest | Language |
+| :--- | :--- | :--- | :--- |
+| [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 subsystem patches | v1.1.1 | C |
+| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.2.1 | Python |
+| [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go |
 
 kiln-ovmf is the firmware stage: Kiln finds it through the QEMU firmware descriptor, kiln-hardware-profile supplies the `opt/org.kiln/*` keys, and kiln-vm-check reads the resulting identity from inside a Windows guest.
 
