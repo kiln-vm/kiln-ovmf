@@ -133,3 +133,9 @@ kiln-ovmf/
 ├── README.md                               # English documentation (default)
 └── README.zh-CN.md                         # Simplified Chinese documentation
 ```
+
+---
+
+## License
+
+The build scripts, patches, assets, and documentation in this repository are licensed under the [Apache License, Version 2.0](LICENSE). Upstream EDK II sources fetched during build remain governed by their original `BSD-2-Clause-Patent` license.

@@ -133,3 +133,9 @@ kiln-ovmf/
 ├── README.md                               # 英文主文档（默认）
 └── README.zh-CN.md                         # 简体中文文档
 ```
+
+---
+
+## 许可证
+
+本仓库中的构建脚本、补丁、资源文件与文档采用 [Apache License 2.0](LICENSE) 许可证；构建时拉取的上游 EDK II 源码仍遵循其原有 `BSD-2-Clause-Patent` 许可证。
