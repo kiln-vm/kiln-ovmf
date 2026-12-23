@@ -115,7 +115,7 @@ def main() -> None:
     code_fd = Path(sys.argv[1]) if len(sys.argv) > 1 else repo / ".cache/edk2/Build/OvmfX64/RELEASE_GCC/FV/OVMF_CODE.fd"
     vars_blank = Path(sys.argv[2]) if len(sys.argv) > 2 else repo / ".cache/edk2/Build/OvmfX64/RELEASE_GCC/FV/OVMF_VARS.fd"
     shell_efi = Path(sys.argv[3]) if len(sys.argv) > 3 else repo / ".cache/edk2/Build/Shell/RELEASE_GCC/X64/Shell_EA4BB293-2D7F-4456-A681-1F22F42CD0BC.efi"
-    qemu = os.environ.get("QEMU_BIN") or "/home/renolis/.cache/kiln-test/kiln-qemu-v1.0.0/qemu-system-x86_64"
+    qemu = os.environ.get("QEMU_BIN") or "/opt/kiln-qemu/bin/qemu-system-x86_64"
     if not Path(qemu).exists():
         qemu = shutil.which("qemu-system-x86_64") or "qemu-system-x86_64"
 
