@@ -31,7 +31,7 @@
 kiln-ovmf 基于上游 EDK II `edk2-stable202611` 构建一份 OVMF（QEMU/KVM 客户机用的 UEFI 固件），并打上一个小补丁：固件厂商、固件版本以及 ACPI 表头里的 OEM 字段改为运行时取值，由 QEMU 通过 `-fw_cfg` 传入。它面向使用 [Kiln](https://github.com/kiln-vm/kiln) 或直接使用 QEMU、希望每台虚拟机呈现一致 OEM 固件身份的用户。不必为每个厂商各编一份固件：安装一份 4 MB 安全启动镜像，启动虚拟机时再决定它的身份。
 
 > [!TIP]
-> **推荐搭配：完整的 kiln-vm 组件。** 用 [Kiln](https://github.com/kiln-vm/kiln) 管理虚拟机，用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 作为 QEMU、[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 作为 UEFI 固件，加上 [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) 生成一致的 OEM 硬件身份，最后在 Windows 里用 [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) 核对。各组件也能单独搭配原版 QEMU 和 OVMF 使用，但只有整套配合，同一份身份才能贯穿 SMBIOS、ACPI、PCI 和固件：kiln-qemu 的 0002–0004 补丁提供 kiln-hardware-profile 写入的 QEMU 参数，kiln-ovmf 把身份写进固件自己生成的表。
+> **推荐搭配：完整的 kiln-vm 组件。** 用 [Kiln](https://github.com/kiln-vm/kiln) 管理虚拟机，用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 作为 QEMU、[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 作为 UEFI 固件，加上 [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) 生成一致的 OEM 硬件身份，最后在 Windows 里用 [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) 核对。各组件也能单独搭配原版 QEMU 和 OVMF 使用，但只有整套配合，同一份身份才能贯穿 SMBIOS、ACPI、PCI 和固件：kiln-qemu 的 0002 补丁提供 kiln-hardware-profile 写入的 QEMU 参数，kiln-ovmf 把身份写进固件自己生成的表。
 
 ## 概览
 
@@ -368,7 +368,7 @@ QEMU 自己的表从 `q35` 机型属性 `x-oem-id` 和 `x-oem-table-id` 取 OEM 
 | 仓库 | 角色 | 最新版本 | 语言 |
 | :--- | :--- | :--- | :--- |
 | [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.9.3 | Rust |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 按子系统划分的补丁 | v1.2.0 | C |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 按类别划分的补丁 | v1.2.1 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python |
 | [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.4.0 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows 客户机身份与一致性检查工具 | v1.2.0 | Go |
